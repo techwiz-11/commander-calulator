@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Commander Ammad's Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+body {
+  margin: 0; padding: 0; height: 100vh;
+  display: flex; justify-content: center; align-items: center;
+  font-family: 'Orbitron', monospace;
+  overflow: hidden;
+  background: #000;
+  color: #00ffea;
+}
+
+canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+}
+
+.calculator {
+  position: relative;
+  z-index: 1;
+  background: rgba(0,0,0,0.85);
+  padding: 50px; border-radius: 20px;
+  text-align: center; width: 420px;
+  box-shadow: 0 0 25px #00ffea, 0 0 80px #00ffea;
+}
+
+h1 {
+  color: #ff00ff;
+  text-shadow: 0 0 10px #ff00ff, 0 0 25px #ff00ff;
+  margin-bottom: 30px;
+}
+
+input, select, button {
+  font-size: 18px;
+  margin: 10px 5px;
+  padding: 10px 15px;
+  border-radius: 10px;
+  border: none; outline: none;
+  background-color: rgba(0,255,234,0.1);
+  color: #00ffea;
+  box-shadow: 0 0 5px #00ffea;
+  transition: 0.3s;
+}
+
+button {
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 0 10px #ff00ff;
+  position: relative;
+  overflow: hidden;
+}
+
+button::after {
+  content: '';
+  position: absolute;
+  width: 100%; height: 100%;
+  top: 0; left: -100%;
+  background: rgba(255,255,255,0.2);
+  transition: 0.5s;
+}
+
+button:hover::after {
+  left: 0;
+}
+
+#result {
+  margin-top: 25px;
+  font-size: 22px;
+  font-weight: bold;
+  word-break: break-word;
+  text-shadow: 0 0 5px #00ffea, 0 0 10px #ff00ff;
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="calculator">
+<h1>Commander Ammad's Calculator</h1>
+<input type="text" id="num1" placeholder="First Number">
+<select id="operator">
+  <option value="+">+</option>
+  <option value="-">-</option>
+  <option value="*">*</option>
+  <option value="/">/</option>
+  <option value="^">^</option>
+</select>
+<input type="text" id="num2" placeholder="Second Number">
+<button onclick="calculate()">💀 Compute 💀</button>
+<div id="result"></div>
+</div>
+
+<script>
+// ---------- Particle Background ----------
+const canvas = document.getElementById("bgCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random()*canvas.width;
+    this.y = Math.random()*canvas.height;
+    this.vx = (Math.random()-0.5)*0.5;
+    this.vy = (Math.random()-0.5)*0.5;
+    this.size = Math.random()*2 + 1;
+    this.alpha = Math.random()*0.5 + 0.5;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if(this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  }
+  draw() {
+    ctx.fillStyle = `rgba(0,255,234,${this.alpha})`;
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill();
+  }
+}
+const particles = [];
+for(let i=0;i<150;i++) particles.push(new Particle());
+function animate() {
+  ctx.fillStyle = "#000"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ---------- Calculator Logic ----------
+function calculate() {
+  let n1 = document.getElementById("num1").value.trim();
+  let n2 = document.getElementById("num2").value.trim();
+  let op = document.getElementById("operator").value;
+  let res = '';
+  try {
+    let isInteger = /^[0-9]+$/.test(n1) && /^[0-9]+$/.test(n2);
+    if(isInteger) {
+      n1 = BigInt(n1); n2 = BigInt(n2);
+      switch(op) {
+        case '+': res = n1 + n2; break;
+        case '-': res = n1 - n2; break;
+        case '*': res = n1 * n2; break;
+        case '/': res = n2 !== 0n ? n1 / n2 : "Division by zero!"; break;
+        case '^':
+          if(n2 > 1000n) { res = "Exponent too large!"; break; }
+          res = 1n;
+          for(let i=0n;i<n2;i++) res *= n1;
+          break;
+        default: res="Invalid operation!";
+      }
+    } else {
+      n1 = parseFloat(n1); n2 = parseFloat(n2);
+      switch(op) {
+        case '+': res = n1 + n2; break;
+        case '-': res = n1 - n2; break;
+        case '*': res = n1 * n2; break;
+        case '/': res = n2 !== 0 ? n1 / n2 : "Division by zero!"; break;
+        case '^': res = Math.pow(n1,n2); break;
+        default: res="Invalid operation!";
+      }
+    }
+  } catch(e) { res = "Invalid input!"; }
+  document.getElementById("result").innerHTML = "💥 Result: " + res.toString();
+}
+
+// ---------- Handle Resize ----------
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+</script>
+
+</body>
+</html>
